@@ -1,4 +1,4 @@
-# Flake Layer Identification
+# <img width="48" height="48" src="FLION.png" /> Flake Layer Identification (FLION)
 
 <!-- TODO(authors): fill in the links -->
 [![Paper](https://img.shields.io/badge/paper-DOI-blue)](https://doi.org/<doi>)
