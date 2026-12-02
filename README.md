@@ -523,6 +523,15 @@ Every key is checked against `default.yaml` and the code. A typo is an error wit
 
 ---
 
+## Code authors
+  
+This section lists the people who wrote and maintain the code in this repository.
+ 
+| Name | Affiliation | ORCID | Contribution to this repository |
+|---|---|---|---|
+| Flavius Catalin Giurgea | Catalan Institute of Nanoscience and Nanotechnology (ICN2) | [0000-0000-0000-0000](https://orcid.org/0000-0000-0000-0000) | Both authors have contributed equally |
+| Gabriel de Araújo Masanti | Catalan Institute of Nanoscience and Nanotechnology (ICN2)| [0000-0000-0000-0000](https://orcid.org/0000-0000-0000-0000) | Both authors have contributed equally | 
+
 ## Contributing
 
 Issues and pull requests are welcome, especially:
