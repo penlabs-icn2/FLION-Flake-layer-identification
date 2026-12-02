@@ -1,0 +1,8 @@
+# Example job file for the remote queue (python -m scripts.run_queue push).
+# Rename to *.yaml to enable it; only *.yaml files in queue/ are sent.
+# Keys not listed here come from config/default.yaml.
+name: example_single_32k        # unique: folder, checkpoint and W&B names
+run: single                     # or: pretrain+finetune
+batch_size: 16
+num_workers: 4
+single: {patches: 32000, lr: 1.2e-4, epochs: 90}

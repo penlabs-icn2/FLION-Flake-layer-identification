@@ -1,0 +1,276 @@
+# config/default.yaml
+# =====================================================================
+# EXPERIMENT (two-stage training).
+#   one machine : python scripts/run_local.py            (see README, "Quick start")
+#   remote GPU  : python -m scripts.run_queue push        (see README, "the queue")
+#   1) pretrain : no-overlap data, from ImageNet
+#   2) finetune : mixed overlap / no-overlap data, from the pretrain's best checkpoint
+# Folders, checkpoints, logs and W&B names are derived from experiment.name:
+#   experiment  <local_root>/<name>/   (remote queue: <remote_root>\<name>\)
+#   datasets    synthetic_data_<name>_<stage>/ inside it
+#   checkpoints <name>_<stage>_deeplabv3_best.pth (+ _best_loss.pth, + .meta.json)
+#   W&B         group <name>, runs <name>-pretrain / <name>-finetune
+# Settings below the `stages:` block are shared; each stage only lists what differs.
+# =====================================================================
+experiment:
+  name: "demo"                    # change for every new experiment
+  local_root: "runs"              # on this machine; relative to the repository root
+  remote_root: "%USERPROFILE%\\Desktop\\queue"   # on the GPU machine (remote queue only)
+  keep_data: true
+  wandb_project: "flake-layer-identification"
+  wandb_tags: [graphene]
+  notes: "pretrain no-overlap -> overlap fine-tune"
+  run: [pretrain, finetune]       # default stages; override with --stages
+  # Real Raman-labelled images, normalized + tiled like inference, evaluated every
+  # epoch of every stage as "real/..." in W&B. They never pick the main 'best'
+  # checkpoint; the non-held-out ones pick an extra <ckpt>_best_real.pth.
+  # Point images / gt to the real test set (see README, "Data") and set enabled: true.
+  real_val:
+    enabled: false
+    name: real
+    images: "data/real/images"
+    gt: "data/real/ground_truth"
+    ids: null
+    heldout_ids: ["0004"]         # only image 0004 is held out; the others select best_real
+    select_classes: [1, 2, 3, 4]  # best_real = mIoU 1-4
+    ignore_boundary: 2
+
+# =====================================================================
+# EVALUATION: runs on the remote right after the last stage of every queue job
+# (scripts/evaluate_experiment.py). For every trained stage and checkpoint:
+# inference on the real images, confusion matrices (plain + boundary ignored),
+# confusion animations of the validation sets, summary.csv.
+#   remote: <remote_root>\<exp>\results\       PC: <local_results>\<exp>\
+# The PC downloads new results whenever you run status / watch / push / resume / pull.
+# =====================================================================
+evaluation:
+  enabled: true
+  images: null                    # null = experiment.real_val.images (copied to the remote once)
+  gt: null                        # null = experiment.real_val.gt
+  checkpoints: [best, best_loss, best_real]  # best = best mIoU 1-3, best_loss = best validation loss
+  stages: all                     # or e.g. [finetune]
+  ignore_boundary: [0, 2]         # one confusion matrix per value (px around GT edges ignored)
+  animation: true
+  inference_args: ""              # extra flags for scripts/inference.py, e.g. "--min-area 30"
+  local_results: "runs/results"   # where the remote queue downloads results
+  pull_checkpoints: false         # true = also download the .pth files (~80 MB each)
+
+stages:
+  pretrain:
+    description: "No-overlap training from ImageNet"
+    generator:
+      overlap_fraction: 0.0
+      n_patches: 16000               # 6400 train -> 1600 steps/epoch at batch 4
+    training:
+      hyperparams:
+        lr: 6.0e-5
+        warmup_epochs: 4
+        start_lr: 1.0e-6
+        epochs: 60
+        select_on: primary
+
+  finetune:
+    description: "Overlap fine-tune from the pretrain's best checkpoint"
+    init_from: pretrain             # a stage name, or a path to an existing .pth
+    extra_val: [pretrain]           # also validate on the no-overlap val set every epoch
+    generator:
+      overlap_fraction: 0.5         # half overlap patches, half isolated flakes
+      overlap_pairs_per_patch: [2, 4]
+      overlap_isolate_rest: true    # flakes not in a forced pair stay isolated (breaks "deep inside = thicker")
+      n_patches: 8000               # 4800 train -> 1200 steps/epoch at batch 4
+    training:
+      hyperparams:
+        lr: 1.5e-5                  # decoder peak; encoder gets lr/5 automatically
+        warmup_epochs: 2
+        start_lr: 1.0e-6
+        epochs: 30
+        select_on: mean             # best = mean mIoU 1-3 over (mixed val, no-overlap val)
+        overlap_loss_weight: 0.0    # off (keep it simple; available if overlaps stay weak)
+        eval_before_training: true  # epoch 0 = the pretrained model, logged and kept as candidate
+
+  single:
+    description: "One-stage baseline: chance overlaps, from ImageNet"
+    # Run with --stages single. Same generator / physics / training script as the
+    # two-stage run, so the comparison only measures the training strategy.
+    generator:
+      overlap_fraction: 1.0         # every flake is drawn with additive overlap...
+      overlap_pairs_per_patch: [0, 0]   # ...but only the overlaps that happen by chance
+      n_patches: 8000
+    training:
+      hyperparams:
+        lr: 1.2e-4
+        warmup_epochs: 4
+        start_lr: 1.0e-6
+        epochs: 90
+        select_on: primary
+
+wl:
+  start: 380
+  stop: 800
+  steps: 421          # 1 nm spacing
+
+substrate:
+  material_SiO2:
+    n_csv: "physics/refractive_index/SiO2/SiO2_n.csv"
+    k_csv: "physics/refractive_index/SiO2/SiO2_k.csv"
+    wl_col: "wl"
+    wl_unit: "um"
+  material_Si:
+    n_csv: "physics/refractive_index/Si/Si_n.csv"
+    k_csv: "physics/refractive_index/Si/Si_k.csv"
+    wl_col: "wl"
+    wl_unit: "um"
+  d_sio2_nm: 257.5               # EFFECTIVE thickness fitted on real 1-3L contrasts, not the nominal 285
+  d_sio2_variation_nm: 5.0        # ± per LUT variant: changes R/B contrast by ~±30% (as seen between real images)
+
+
+flake:
+  material_config: "config/materials/graphene.yaml"   # n,k files and monolayer thickness of the flake
+  layer_contrast_correction:      # colour(L) = sub + (colour(L) - sub) * k; measured 1L: real 0.068 / rendered 0.062
+    1: 1.10
+
+camera:
+  white_balance_target: [169, 169, 169]   # only [0] is used (brightest substrate channel)
+  red_sensitivity_csv: "camera/spectral_sensitivity/R.csv"
+  green_sensitivity_csv: "camera/spectral_sensitivity/G.csv"
+  blue_sensitivity_csv: "camera/spectral_sensitivity/B.csv"
+  
+  # Graphene on SiO2/Si with our microscope (Nikon DS-Fi2 camera), fitted on real
+  # per-layer contrasts of Raman-labelled flakes. Refit for another setup.
+  calibration_matrix: [[0.864612, -0.13356, 0.011573], [-0.057662, 0.901218, -0.007453], [0.031945, -0.034186, 1.0]]
+  output_encoding: "linear"       # how the camera stores images: linear or srgb
+  flare_k: 0.637                  # stray light: every contrast is multiplied by flare_k
+
+
+illuminant:
+  type: "blackbody"
+  temperature_K: 3150
+  temperature_variation_K: 100     # ± per LUT variant
+
+generator:
+  # Everything not listed here is OFF (code default): folds, cracks, pmma, edge
+  # effects, thickness gradient/mottling, colour cast / jitter, desaturate.
+  # None of them is visible in the real images; normalization cancels the colour ones.
+
+  # ---- Scene -----------------------------------------------------------
+  patch_size: 384
+  max_flakes_per_patch: 8
+  size_range: [15, 100]           # flake radius px; real flakes reach ~130 px equivalent radius
+  size_sampling: loguniform       # as many small as large flakes
+  empty_probability: 0.2          # empty patches still get residue + dust (negatives)
+  layer_distribution:             # 1L favoured, bulk well represented
+    1: 4
+    2: 2
+    3: 2
+    4: 2
+  bulk_class: 4
+  bulk_layer_range: [4, 18]       # physical layers rendered for class 4 (bulk)
+  bulk_thin_range: [4, 7]         # oversample the thin end of bulk (colours next to 3L)
+  bulk_thin_fraction: 0.5
+  merge_thick_into_bulk: false
+  graphene_mode: true
+  aspect_ratio_range: [0.5, 5.0]  # real images have many long strips / needles
+  edge_jitter: 0.03               # straight crystallographic edges (old 0.12 = wavy)
+  n_optics_variants: 12           # LUTs with d_SiO2 ± 5 nm, T ± 100 K
+  workers: 4                      # generation processes (~0.2 s/patch each); <= CPU cores - 1
+  max_overlap_retries: 10
+  # overlap_fraction, overlap_pairs_per_patch, overlap_isolate_rest,
+  # n_patches, output_dir: set per stage (see `stages:`)
+
+  # ---- Sample surface (label unchanged) ---------------------------------
+  tape_residue: true              # cyan adhesive blobs / smears; colour measured on a real image
+  residue_probability: 0.7
+  residue_patch_coverage: [0.0, 0.15]
+  residue_smear_width: [1, 3]     # real smears survive the optical blur: wider / stronger than the code defaults
+  residue_smear_strength: [0.1, 0.3]
+  dust: true
+  dust_max: 3
+
+  # ---- Illumination (measured real: ~6% brightness range inside a 384 px patch) ----
+  realistic_vignette: true
+  vignette_cos4_strength: 0.07
+  vignette_shading_strength: 0.1
+  local_brightness: true
+  local_brightness_strength: 0.02
+
+  # ---- Optics (measured real edge sigma ~1.2-1.9 px) ---------------------
+  tilt_blur: true
+  tilt_blur_min: 1.0
+  tilt_blur_max: 2.3
+
+  # ---- Sensor (measured real noise ~1.7-4 grey levels, channel correlation ~0.8) ----
+  shot_noise: true
+  photons_per_pixel: [2300, 16000]  # log-uniform per patch
+  sensor_noise: true
+  sensor_noise_std: 0.8
+  noise_channel_corr: 0.8
+
+  # ---- Substrate normalization (identical to inference) ------------------
+  substrate_normalize: true
+  substrate_estimate: mode
+  max_sub_deviation: 6            # regenerate if the substrate ends > 6 levels from the target
+  max_clipped_fraction: 0.005     # regenerate if > 0.5% of pixels are clipped
+  max_patch_retries: 5
+
+split:
+  enabled: true
+  val_ratio: 0.2
+  random_seed: 23
+
+
+# Remote Windows GPU machine reached over SSH. Only used by scripts/run_pipeline.py
+# and scripts/run_queue.py; scripts/run_local.py ignores this block.
+remote:
+  upload: false                    # true = run_pipeline / generate_dataset upload datasets over scp
+  host: "gpu-workstation"          # host name or IP of the GPU machine
+  user: "your-user-name"
+  # remote_base / dataset_subdir: derived from experiment.remote_root + experiment.name
+  clean_local_after_upload: false  # true = delete the local dataset after a successful upload
+  clean_remote_before_upload: true # true = empty the remote dataset folder before copying
+  upload_train_script: true
+  train_script_local: "models\\train_v6_deeplab.py"
+  launch_training: true
+  background: false                # false = follow training in this terminal, true = background
+  # python of the conda environment on the GPU machine
+  train_command: "%USERPROFILE%/.conda/envs/flion_env/python.exe -m train_v6_deeplab --config config/default.yaml"
+
+
+training:
+  # data paths, save_path, pretrained/pretrained_path, output paths and W&B
+  # names: derived per stage (see `stages:`). To fine-tune an EXISTING model
+  # instead, set stages.finetune.init_from to its .pth path and run
+  # --stages finetune.
+  model:
+    num_classes: 5
+
+
+  hyperparams:
+    batch_size: 4                # RTX 3060 (12 GB) + AMP at 384 px: 4 should fit; try 6-8 if memory allows (better BatchNorm stats)
+    # lr / warmup_epochs / start_lr / epochs / select_on: set per stage (see `stages:`)
+
+    w_dice: 0.5             # weight for dice loss
+    w_ce: 0.35              # weight for cross-entropy loss
+    w_focal: 0.15           # weight for focal loss
+
+    w_interior: 0.2         # weight for interior substrate penalty
+    interior_kernel: 5      # neighbourhood size
+    island_kernel: 7        # neighbourhood size for island penalty
+    boundary_weight: 1.0    # weight for boundary penalty
+    island_weight: 2.0      # weight for island penalty
+
+    # Colour augmentation (substrate_aware_colour_aug), 1-sigma of truncated normals.
+    contrast_sigma: 0.05    # contrast gain around the substrate (calibration mismatch)
+    wb_sigma: 0.04          # per-channel whole-image gain (residual normalization error)
+    field_strength: 0.03    # smooth illumination field
+
+    bulk_weight_cap: 1.0    # bulk CE weight <= cap × min(weight of 1L..3L)
+    select_classes: [1, 2, 3, 4]   # checkpoint selection on mIoU over these classes
+    log_auroc: false        # AUROC adds validation time and is not used for any decision (IoU/confusion are)
+    auroc_pixels_per_batch: 20000
+    num_workers: 0          # try 4 in a short test run: data loading (PNG decode + colour aug) runs on the CPU;
+                            # compare time/train_img_per_s in W&B
+    accum_steps: 1          # effective batch = batch_size x accum_steps (only if find_max_batch caps you)
+    amp_eval: true          # validation in mixed precision (faster, less memory)
+
+
+  # output (val_pred_dir, log_file): derived per stage

@@ -1,0 +1,21 @@
+# config/materials/mos2.yaml
+name: "MoS$_2$"
+d_mono_nm: 0.65
+
+layer_dependent: true
+# If layer_dependent, provide a CSV pattern and the list of available N.
+nk_path_pattern: "physics/refractive_index/MoS2/MoS2_{N}L_{nk}.csv"
+N_list: [1, 2, 3, 4, 6, 8, 10, 13]
+
+# CSV column settings
+wl_col: "wl"
+n_col: "n"
+k_col: "k"
+wl_unit: "um"
+
+# For layer‑dependent materials, the same column names are assumed for all CSVs.
+# If needed, you can override per N, but pattern is usually enough.
+
+fallback: "nearest"   # what to do if N not in N_list
+
+anisotropic: false

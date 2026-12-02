@@ -1,0 +1,15 @@
+# config/materials/wte2.yaml
+name: "WTe$_2$"
+d_mono_nm: 0.70
+layer_dependent: false   # if same n/k regardless of layer number
+nk_csv_alpha:
+  n: "physics/refractive_index/WTe2/WTe2_n_alpha.csv"
+  k: "physics/refractive_index/WTe2/WTe2_k_alpha.csv"
+nk_csv_beta:
+  n: "physics/refractive_index/WTe2/WTe2_n_beta.csv"
+  k: "physics/refractive_index/WTe2/WTe2_k_beta.csv"
+wl_unit: "um"
+wl_col: "wl"
+n_col: "n"
+k_col: "k"
+anisotropic: true

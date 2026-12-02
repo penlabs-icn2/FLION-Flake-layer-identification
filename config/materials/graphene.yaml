@@ -1,0 +1,15 @@
+name: "Graphene"
+d_mono_nm: 0.335
+interpolated_bulk:
+  one_layer:
+    n_csv: "physics/refractive_index/graphene/graphene_n.csv"
+    k_csv: "physics/refractive_index/graphene/graphene_k.csv"
+    wl_col: "wl"
+    wl_unit: "um"
+  bulk:
+    n_csv: "physics/refractive_index/graphene/graphite_n.csv"
+    k_csv: "physics/refractive_index/graphene/graphite_k.csv"
+    wl_col: "wl"
+    wl_unit: "um"
+  N_bulk: 10
+anisotropic: false

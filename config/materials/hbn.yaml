@@ -1,0 +1,15 @@
+name: "hBN"
+d_mono_nm: 0.333
+interpolated_bulk:
+  one_layer:
+    n_csv: "physics/refractive_index/hBN/hBN_n.csv"
+    k_csv: "physics/refractive_index/hBN/hBN_k.csv"
+    wl_col: "wl"
+    wl_unit: "um"
+  bulk:
+    n_csv: "physics/refractive_index/hBN/hBN_n.csv"
+    k_csv: "physics/refractive_index/hBN/hBN_k.csv"
+    wl_col: "wl"
+    wl_unit: "um"
+  N_bulk: 10
+anisotropic: false

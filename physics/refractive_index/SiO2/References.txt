@@ -1,0 +1,3 @@
+SiO2
+
+L. Gao, F. Lemarchand, M. Lequime. Refractive index determination of SiO2 layer in the UV/Vis/NIR range: spectrophotometric reverse engineering on single and bi-layer designs. J. Europ. Opt. Soc. Rap. Public. 8, 13010 (2013) (Numerical data kindly provided by F. Lemarchand)

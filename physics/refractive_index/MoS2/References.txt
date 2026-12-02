@@ -1,0 +1,17 @@
+MoS2
+
+1L: B. Song, H. Gu, M. Fang, X. Chen, H. Jiang, R. Wang, T. Zhai, Y.-T. Ho, S. Liu. Layer-dependent dielectric function of wafer-scale 2D MoS2. Adv. Optical Mater. 7, 1801250 (2019) (Numerical data kindly provided by Baokun Song)
+
+2L: C. Hsu, R. Frisenda, R. Schmidt, A. Arora, S. M. de Vasconcellos, R. Bratschitsch, H. S. J. van der Zant, A. Castellanos-Gomez. Thickness-dependent refractive index of 1L, 2L, and 3L MoS2, MoSe2, WS2, and WSe2. Adv. Optical Mater. 7, 1900239 (2019) (Numerical data kindly provided by Andres Castellanos-Gomez)
+
+3L: B. Song, H. Gu, M. Fang, X. Chen, H. Jiang, R. Wang, T. Zhai, Y.-T. Ho, S. Liu. Layer-dependent dielectric function of wafer-scale 2D MoS2. Adv. Optical Mater. 7, 1801250 (2019) (Numerical data kindly provided by Baokun Song)
+
+4L: B. Song, H. Gu, M. Fang, X. Chen, H. Jiang, R. Wang, T. Zhai, Y.-T. Ho, S. Liu. Layer-dependent dielectric function of wafer-scale 2D MoS2. Adv. Optical Mater. 7, 1801250 (2019) (Numerical data kindly provided by Baokun Song)
+
+6L: B. Song, H. Gu, M. Fang, X. Chen, H. Jiang, R. Wang, T. Zhai, Y.-T. Ho, S. Liu. Layer-dependent dielectric function of wafer-scale 2D MoS2. Adv. Optical Mater. 7, 1801250 (2019) (Numerical data kindly provided by Baokun Song)
+
+8L: B. Song, H. Gu, M. Fang, X. Chen, H. Jiang, R. Wang, T. Zhai, Y.-T. Ho, S. Liu. Layer-dependent dielectric function of wafer-scale 2D MoS2. Adv. Optical Mater. 7, 1801250 (2019) (Numerical data kindly provided by Baokun Song)
+
+10L: B. Song, H. Gu, M. Fang, X. Chen, H. Jiang, R. Wang, T. Zhai, Y.-T. Ho, S. Liu. Layer-dependent dielectric function of wafer-scale 2D MoS2. Adv. Optical Mater. 7, 1801250 (2019) (Numerical data kindly provided by Baokun Song)
+
+13L: B. Song, H. Gu, M. Fang, X. Chen, H. Jiang, R. Wang, T. Zhai, Y.-T. Ho, S. Liu. Layer-dependent dielectric function of wafer-scale 2D MoS2. Adv. Optical Mater. 7, 1801250 (2019) (Numerical data kindly provided by Baokun Song)

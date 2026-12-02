@@ -1,0 +1,9 @@
+# Physics, data generation, evaluation tools and tests only (no PyTorch, CPU).
+numpy
+scipy
+pandas
+matplotlib
+pillow
+pyyaml
+tqdm
+pytest
