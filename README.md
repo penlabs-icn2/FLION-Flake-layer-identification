@@ -530,7 +530,7 @@ This section lists the people who wrote and maintain the code in this repository
 | Name | Affiliation | ORCID | Contribution to this repository |
 |---|---|---|---|
 | Flavius Catalin Giurgea | Catalan Institute of Nanoscience and Nanotechnology (ICN2) | [0000-0000-0000-0000](https://orcid.org/0000-0000-0000-0000) | Both authors have contributed equally |
-| Gabriel de Araújo Masanti | Catalan Institute of Nanoscience and Nanotechnology (ICN2)| [0000-0000-0000-0000](https://orcid.org/0000-0000-0000-0000) | Both authors have contributed equally | 
+| Gabriel de Araújo Masanti | Catalan Institute of Nanoscience and Nanotechnology (ICN2)| [0009-0007-2733-718X](https://orcid.org/0009-0007-2733-718X) | Both authors have contributed equally | 
 
 ## Contributing
 
