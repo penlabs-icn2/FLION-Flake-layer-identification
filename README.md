@@ -3,7 +3,7 @@
 <!-- TODO(authors): fill in the links -->
 [![Paper](https://img.shields.io/badge/paper-DOI-blue)](https://doi.org/<doi>)
 [![Data](https://img.shields.io/badge/data-Zenodo-1682D4)](https://doi.org/<zenodo-doi>)
-[![W&B runs](https://img.shields.io/badge/Weights_%26_Biases-training_runs-FFBE00?logo=weightsandbiases&logoColor=white)](https://wandb.ai/<entity>/<project>)
+[![W&B runs](https://img.shields.io/badge/Weights_%26_Biases-training_runs-FFBE00?logo=weightsandbiases&logoColor=white)](https://forge.coreweave.com/wandb/gabydeamas-institut-catal-de-nanoci-ncia-i-nanotecnologia/FLION)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-green)](LICENSE)
 
 **Count the layers of 2D-material flakes in optical microscope images with a neural network trained only on physically simulated images.**
